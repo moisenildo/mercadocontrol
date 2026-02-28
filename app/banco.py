@@ -1,6 +1,7 @@
 import datetime
 import os
 import psycopg2
+from app.utils.security import criptografar_senha
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -173,14 +174,19 @@ def seed_inicial():
         )
 
     # ADMIN PADRAO
-    cursor.execute("SELECT id FROM usuarios WHERE usuario=%s", ("admin",))
-    if not cursor.fetchone():
-        cursor.execute(
-            """
-            INSERT INTO usuarios (usuario, senha, nivel, empresa_id)
-            VALUES (%s, %s, %s, %s)
-        """,
-            ("admin", "123", "admin", 1),
-        )
 
-    conn.commit()
+
+    # Sempre recria admin corretamente
+    cursor.execute("DELETE FROM usuarios WHERE usuario=%s", ("admin",))
+
+    senha_admin = criptografar_senha("123")
+
+    cursor.execute(
+        """
+        INSERT INTO usuarios (usuario, senha, nivel, empresa_id)
+        VALUES (%s, %s, %s, %s)
+    """,
+        ("admin", senha_admin, "admin", 1),
+)
+
+conn.commit()
