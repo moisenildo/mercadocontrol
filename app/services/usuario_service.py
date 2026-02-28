@@ -1,5 +1,7 @@
 from app.banco import cursor, conn, criptografar_senha
 from app.banco import cursor
+from app.banco import cursor, conn
+from app.utils.security import criptografar_senha, verificar_senha
 
 
 def autenticar_usuario(usuario, senha):
