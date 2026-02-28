@@ -1,5 +1,3 @@
-from app.banco import cursor, conn, criptografar_senha
-from app.banco import cursor
 from app.banco import cursor, conn
 from app.utils.security import criptografar_senha, verificar_senha
 
@@ -8,14 +6,29 @@ def autenticar_usuario(usuario, senha):
 
     cursor.execute(
         """
-        SELECT id, usuario, nivel, empresa_id
+        SELECT id, usuario, senha, nivel, empresa_id
         FROM usuarios
-        WHERE usuario=? AND senha=?
+        WHERE usuario=%s
     """,
-        (usuario, senha),
+        (usuario,),
     )
 
-    return cursor.fetchone()
+    user = cursor.fetchone()
+
+    if not user:
+        return None
+
+    user_id, username, senha_hash, nivel, empresa_id = user
+
+    if not verificar_senha(senha, senha_hash):
+        return None
+
+    return {
+        "id": user_id,
+        "usuario": username,
+        "nivel": nivel,
+        "empresa_id": empresa_id,
+    }
 
 
 def criar_usuario(usuario, senha, nivel):
@@ -24,7 +37,7 @@ def criar_usuario(usuario, senha, nivel):
     cursor.execute(
         """
         INSERT INTO usuarios (usuario, senha, nivel)
-        VALUES (?, ?, ?)
+        VALUES (%s, %s, %s)
     """,
         (usuario, senha_hash, nivel),
     )
@@ -44,7 +57,7 @@ def listar_usuarios():
 def deletar_usuario(usuario_id):
     cursor.execute(
         """
-        DELETE FROM usuarios WHERE id=?
+        DELETE FROM usuarios WHERE id=%s
     """,
         (usuario_id,),
     )
